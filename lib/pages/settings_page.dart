@@ -3,13 +3,13 @@ import 'package:flutter/cupertino.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../widgets/update_dialog.dart';
 import 'package:provider/provider.dart';
-import 'package:file_picker/file_picker.dart';
 import '../services/auth_service.dart';
 import '../services/storage_service.dart';
 import '../services/monitor_service.dart';
 import '../services/update_service.dart';
 import 'login_page.dart';
 import 'feedback_page.dart';
+import '../services/platform_files.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
@@ -436,14 +436,13 @@ class SettingsPage extends StatelessWidget {
       );
       return;
     }
-    final result = await FilePicker.platform.getDirectoryPath(
-      dialogTitle: '选择下载路径',
+    final result = await PlatformFiles.chooseDirectory(
       initialDirectory: storage.downloadPath.isNotEmpty
           ? storage.downloadPath
           : null,
     );
     if (result != null) {
-      storage.setDownloadPath(result);
+      await storage.setDownloadPath(result);
     }
   }
 

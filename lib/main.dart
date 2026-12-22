@@ -1,4 +1,4 @@
-﻿import 'dart:io' show Platform;
+﻿import 'dart:io' show Platform, stdout;
 import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
 import 'package:window_manager/window_manager.dart';
@@ -16,6 +16,12 @@ bool get isDesktop =>
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  if (Platform.isMacOS && Platform.environment['BICONE_SMOKE_TEST'] == '1') {
+    WidgetsBinding.instance.waitUntilFirstFrameRasterized.then((_) {
+      stdout.writeln('BiCone first frame ready');
+    });
+  }
 
   // Desktop window management
   if (isDesktop) {
@@ -40,7 +46,8 @@ void main() async {
   final auth = AuthService(storage);
   final api = ApiService(storage);
   final notification = NotificationService();
-  await notification.init();
+  // On macOS, request notification access only after the user signs in.
+  if (!Platform.isMacOS) await notification.init();
 
   final download = DownloadService(api, storage, notification);
   final monitor = MonitorService(storage, download, notification);

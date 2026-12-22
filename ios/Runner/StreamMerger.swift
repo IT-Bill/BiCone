@@ -147,7 +147,7 @@ final class StreamMerger {
             AVURLAssetPreferPreciseDurationAndTimingKey: true
         ]
 
-        if #available(iOS 17.0, *) {
+        if #available(iOS 17.0, macOS 14.0, *) {
             options[AVURLAssetOverrideMIMETypeKey] = mimeType
         }
 

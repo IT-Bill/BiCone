@@ -2,7 +2,7 @@ name: Sync Release to Gitee
 
 on:
   workflow_run:
-    workflows: ["Prepare Release", "Android Release", "iOS Release", "Windows Release"]
+    workflows: ["Prepare Release", "Android Release", "iOS Release", "macOS Release", "Windows Release"]
     types: [completed]
   workflow_dispatch:
 
@@ -43,7 +43,7 @@ jobs:
               return;
             }
 
-            const workflowFiles = ['prepare-release.yml', 'release-android.yml', 'release-ios.yml', 'release-windows.yml'];
+            const workflowFiles = ['prepare-release.yml', 'release-android.yml', 'release-ios.yml', 'release-macos.yml', 'release-windows.yml'];
 
             for (const file of workflowFiles) {
               const { data: { workflow_runs: runs } } =
@@ -68,7 +68,7 @@ jobs:
               .filter(asset => asset.state === 'uploaded' && asset.size > 0)
               .map(asset => asset.name));
             const required = ['arm64-v8a.apk', 'armeabi-v7a.apk', 'unsigned.ipa',
-              'windows-x64-setup.exe', 'windows-x64.zip'];
+              'macos-universal.dmg', 'windows-x64-setup.exe', 'windows-x64.zip'];
             const missing = required.map(suffix => `BiCone-${tag.slice(1)}-${suffix}`)
               .filter(name => !names.has(name));
             if (missing.length) {
@@ -325,11 +325,21 @@ jobs:
             while true; do
               transient_attempt=$((transient_attempt + 1))
 
-              http_code="$(curl -sS \
+              http_code="$(curl -sS --connect-timeout 30 --max-time 300 \
                 -o "${resp_file}" \
                 -w "%{http_code}" \
                 -X POST "${upload_url}" \
-                -F "file=@${ASSET_DIR}/${asset_name}")"
+                -F "file=@${ASSET_DIR}/${asset_name}")" || http_code=000
+
+              # A lost response can mean Gitee already stored the complete file.
+              if [ "${http_code}" = "000" ]; then
+                if curl -fsSL --connect-timeout 15 --max-time 90 \
+                    "https://gitee.com/${GITEE_OWNER}/${GITEE_REPO}/releases/download/${TAG}/${asset_name}" \
+                    -o "${WORKDIR}/uploaded" && cmp -s "${WORKDIR}/uploaded" "${ASSET_DIR}/${asset_name}"; then
+                  echo "Verified ${asset_name} after a connection error."
+                  return 0
+                fi
+              fi
 
               if [ "${http_code}" = "201" ] || [ "${http_code}" = "200" ]; then
                 echo "Upload success for ${asset_name} (HTTP ${http_code})"

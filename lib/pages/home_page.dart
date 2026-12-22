@@ -1,3 +1,4 @@
+import 'dart:io' show Platform;
 import 'dart:ui';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart' show Material, NavigationRail, NavigationRailDestination, NavigationRailLabelType;
@@ -35,6 +36,12 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (Platform.isMacOS) {
+        NotificationService().init().catchError((Object error) {
+          debugPrint('Could not initialize notifications: $error');
+        });
+      }
       context.read<MonitorService>().startMonitoring();
       _checkUpdateOnFirstLaunchOfDay();
       _listenNotificationTaps();

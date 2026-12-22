@@ -11,9 +11,10 @@
 <p align="center">
   <a href="https://github.com/IT-Bill/BiCone/blob/main/LICENSE"><img src="https://img.shields.io/github/license/IT-Bill/BiCone.svg?style=flat&colorA=080f12&colorB=1fa669&label=%E9%96%8B%E6%BA%90%E5%8D%94%E8%AD%B0" alt="開源協議"></a>
   <a href="https://github.com/IT-Bill/BiCone/releases/latest"><img src="https://img.shields.io/github/v/release/IT-Bill/BiCone?style=flat&colorA=080f12&colorB=1fa669&label=%E7%89%88%E6%9C%AC" alt="版本"></a>
-  <img src="https://img.shields.io/badge/%E5%B9%B3%E5%8F%B0-Android%20%7C%20iOS%20%7C%20Windows-blue?style=flat&colorA=080f12&colorB=1fa669" alt="平台">
+  <img src="https://img.shields.io/badge/%E5%B9%B3%E5%8F%B0-Android%20%7C%20iOS%20%7C%20macOS%20%7C%20Windows-blue?style=flat&colorA=080f12&colorB=1fa669" alt="平台">
   <a href="https://github.com/IT-Bill/BiCone/actions/workflows/release-android.yml"><img src="https://img.shields.io/github/actions/workflow/status/IT-Bill/BiCone/release-android.yml?style=flat&colorA=080f12&label=Android" alt="Android CI"></a>
   <a href="https://github.com/IT-Bill/BiCone/actions/workflows/release-ios.yml"><img src="https://img.shields.io/github/actions/workflow/status/IT-Bill/BiCone/release-ios.yml?style=flat&colorA=080f12&label=iOS" alt="iOS CI"></a>
+  <a href="https://github.com/IT-Bill/BiCone/actions/workflows/release-macos.yml"><img src="https://img.shields.io/github/actions/workflow/status/IT-Bill/BiCone/release-macos.yml?style=flat&colorA=080f12&label=macOS" alt="macOS CI"></a>
   <a href="https://github.com/IT-Bill/BiCone/actions/workflows/release-windows.yml"><img src="https://img.shields.io/github/actions/workflow/status/IT-Bill/BiCone/release-windows.yml?style=flat&colorA=080f12&label=Windows" alt="Windows CI"></a>
   <img src="https://img.shields.io/badge/Flutter-%E2%89%A53.41-02569B?style=flat&logo=flutter&colorA=080f12" alt="Flutter">
   <img src="https://img.shields.io/badge/Dart-%E2%89%A53.11.1-0175C2?style=flat&logo=dart&colorA=080f12" alt="Dart">
@@ -23,7 +24,7 @@
 <!-- ![BiCone 截圖](docs/images/screenshot.png) -->
 
 > [!NOTE]
-> BiCone 支援 **Android**、**iOS**（自簽 IPA）和 **Windows** 平台。
+> BiCone 支援 **Android**、**iOS**（自簽 IPA）、**macOS** 和 **Windows**。
 
 > [!WARNING]
 > 本專案及相關程式碼僅供技術研究和學習探討，工具本身不提供任何受版權保護的內容。使用者在使用本工具時，需自行確保遵守相關法律法規，特別是與版權相關的法律條款。開發者不對因使用本工具而產生的任何版權糾紛或法律責任承擔責任。請使用者在使用時謹慎，確保其行為合法合規，並僅在有合法授權的情況下使用相關內容。
@@ -36,7 +37,7 @@
 - **多畫質選擇** — 支援 360P 至 4K 多種畫質
 - **下載管理** — 檢視下載進度、暫停/繼續、斷點續傳、管理已快取的影片
 - **更新通知** — 新影片發布時即刻推送系統通知
-- **跨平台** — Android、iOS、Windows 三平台支援
+- **跨平台** — 支援 Android、iOS、macOS 和 Windows
 
 ## 安裝
 
@@ -53,6 +54,12 @@
 ### iOS 15+
 
 - **自簽 IPA** — 由於 iOS 平台政策限制，目前不再提供 TestFlight 版本。請從 [Releases](https://github.com/IT-Bill/BiCone/releases/latest) 下載 `unsigned.ipa`，並使用 AltStore、Sideloadly、愛思助手等工具自行簽名安裝
+
+### macOS 12+
+
+從 [Releases](https://github.com/IT-Bill/BiCone/releases/latest) 下載 `BiCone-x.x.x-macos-universal.dmg`，Apple Silicon 與 Intel Mac 共用同一安裝檔。打開 DMG，將 BiCone 拖到「應用程式」。首次下載影片時，請選擇可寫入的資料夾。系統會合併影音，無需另裝 FFmpeg。
+
+應用程式採用臨時簽章（ad hoc），未經 Apple 公證。首次開啟時，macOS 可能會提示無法驗證開發者。
 
 ### Windows
 

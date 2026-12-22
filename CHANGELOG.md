@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.3.16] - 2026-12-23
+
+### Added
+
+- 新增 macOS 12 及以上版本的通用 DMG，支持 Apple Silicon 和 Intel Mac（[#12](https://github.com/IT-Bill/BiCone/issues/12)）。应用使用临时签名，未经 Apple 公证。
+- Mac 版支持记住下载文件夹、原生合并音视频、打开已下载的视频、接收新视频通知和检查更新。
+
+### Fixed
+
+- Gitee 上传连接中断后会检查远端文件并在需要时重试。
+
 ## [0.3.15] - 2026-12-23
 
 ### Fixed

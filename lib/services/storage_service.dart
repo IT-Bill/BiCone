@@ -5,6 +5,7 @@ import 'package:path_provider/path_provider.dart';
 import '../models/subscription.dart';
 import '../models/video_filter.dart';
 import '../models/video_item.dart';
+import 'platform_files.dart';
 
 class StorageService extends ChangeNotifier {
   static const String _hiveStorageDirName = 'BiCone';
@@ -40,6 +41,9 @@ class StorageService extends ChangeNotifier {
       final dlDir = Directory('${docs.path}/Downloads');
       if (!await dlDir.exists()) await dlDir.create(recursive: true);
       await setDownloadPath(dlDir.path);
+    } else if (!kIsWeb && Platform.isMacOS) {
+      final restored = await PlatformFiles.restoreMacDirectory();
+      await setDownloadPath(restored ?? '');
     }
   }
 

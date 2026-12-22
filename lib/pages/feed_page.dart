@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import '../models/video_item.dart';
 import '../services/monitor_service.dart';
@@ -10,6 +9,7 @@ import '../services/download_service.dart';
 import '../services/error_report_utils.dart';
 import '../widgets/video_grid.dart';
 import '../widgets/search_filter_panel.dart';
+import '../services/platform_files.dart';
 
 class FeedPage extends StatefulWidget {
   const FeedPage({super.key});
@@ -137,7 +137,7 @@ class _FeedPageState extends State<FeedPage> {
       final docs = await getApplicationDocumentsDirectory();
       final dlDir = Directory('${docs.path}/Downloads');
       if (!await dlDir.exists()) await dlDir.create(recursive: true);
-      storage.setDownloadPath(dlDir.path);
+      await storage.setDownloadPath(dlDir.path);
       return true;
     }
 
@@ -167,11 +167,9 @@ class _FeedPageState extends State<FeedPage> {
     );
 
     if (confirmed == true) {
-      final dir = await FilePicker.platform.getDirectoryPath(
-        dialogTitle: '选择下载路径',
-      );
+      final dir = await PlatformFiles.chooseDirectory();
       if (dir != null) {
-        storage.setDownloadPath(dir);
+        await storage.setDownloadPath(dir);
         return true;
       }
     }

@@ -1,6 +1,5 @@
 import 'dart:io' show Directory, Platform;
 import 'package:flutter/cupertino.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import '../models/subscription.dart';
@@ -9,6 +8,7 @@ import '../services/api_service.dart';
 import '../services/monitor_service.dart';
 import '../services/download_service.dart';
 import '../widgets/subscription_card.dart';
+import '../services/platform_files.dart';
 
 class SubscriptionsPage extends StatelessWidget {
   const SubscriptionsPage({super.key});
@@ -134,14 +134,11 @@ class SubscriptionsPage extends StatelessWidget {
                     if (!await dlDir.exists()) {
                       await dlDir.create(recursive: true);
                     }
-                    storage.setDownloadPath(dlDir.path);
+                    await storage.setDownloadPath(dlDir.path);
                   } else {
-                    final result = await FilePicker.platform.getDirectoryPath(
-                      dialogTitle: '选择下载路径',
-                    );
-                    if (result != null) {
-                      storage.setDownloadPath(result);
-                    }
+                    final result = await PlatformFiles.chooseDirectory();
+                    if (result == null) return;
+                    await storage.setDownloadPath(result);
                   }
                   if (context.mounted) {
                     _showAddUPDialog(context);

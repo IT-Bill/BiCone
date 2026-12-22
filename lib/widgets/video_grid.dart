@@ -1,12 +1,12 @@
 import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
-import 'package:open_filex/open_filex.dart';
 import '../models/video_item.dart';
 import '../services/monitor_service.dart';
 import '../services/storage_service.dart';
 import '../services/download_service.dart';
 import '../services/rss_service.dart';
 import '../widgets/video_card.dart';
+import '../services/platform_files.dart';
 
 class VideoGrid extends StatelessWidget {
   final List<VideoItem> videos;
@@ -94,7 +94,7 @@ class VideoGrid extends StatelessWidget {
                   },
                   onPlay: video.downloadStatus == DownloadStatus.completed &&
                           video.localPath != null
-                      ? () => OpenFilex.open(video.localPath!)
+                      ? () => _play(context, video.localPath!)
                       : null,
                   onDelete: video.downloadStatus == DownloadStatus.completed
                       ? () => _confirmDelete(context, video)
@@ -162,6 +162,27 @@ class VideoGrid extends StatelessWidget {
     const textAreaHeight = 96.0;
     final cellHeight = thumbnailHeight + textAreaHeight;
     return columnWidth / cellHeight;
+  }
+
+  Future<void> _play(BuildContext context, String path) async {
+    try {
+      await PlatformFiles.open(path);
+    } catch (_) {
+      if (!context.mounted) return;
+      await showCupertinoDialog<void>(
+        context: context,
+        builder: (ctx) => CupertinoAlertDialog(
+          title: const Text('无法打开视频'),
+          content: const Text('请确认文件仍在下载文件夹中，且有可用的播放器。'),
+          actions: [
+            CupertinoDialogAction(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('确定'),
+            ),
+          ],
+        ),
+      );
+    }
   }
 
   void _confirmDelete(BuildContext context, VideoItem video) async {

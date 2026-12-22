@@ -97,8 +97,9 @@ Future<void> showDownloadAndInstallDialog(
     ),
   );
 
+  final String filePath;
   try {
-    final filePath = await UpdateService.downloadUpdate(
+    filePath = await UpdateService.downloadUpdate(
       release.downloadUrl,
       onProgress: (received, total) {
         if (total > 0) {
@@ -110,24 +111,23 @@ Future<void> showDownloadAndInstallDialog(
       },
       cancelToken: cancelToken,
     );
-
-    if (!context.mounted) return;
-    Navigator.pop(context); // dismiss download dialog
-
-    await UpdateService.installUpdate(filePath);
-  } on DioException catch (e) {
-    if (e.type == DioExceptionType.cancel) return;
-    if (context.mounted) {
-      Navigator.pop(context);
-      onError?.call(context, '下载失败', '下载更新包失败: $e');
-    }
   } catch (e) {
-    if (context.mounted) {
-      Navigator.pop(context);
-      onError?.call(context, '下载失败', '下载更新包失败: $e');
-    }
+    if (cancelToken.isCancelled || !context.mounted) return;
+    Navigator.of(context, rootNavigator: true).pop();
+    onError?.call(context, '下载失败', '下载更新包失败: $e');
+    return;
   } finally {
     progressNotifier.dispose();
     valueNotifier.dispose();
+  }
+
+  if (cancelToken.isCancelled || !context.mounted) return;
+  Navigator.of(context, rootNavigator: true).pop();
+  try {
+    await UpdateService.installUpdate(filePath);
+  } catch (e) {
+    if (context.mounted) {
+      onError?.call(context, '无法打开安装包', '请从发布页下载安装包后重试。');
+    }
   }
 }

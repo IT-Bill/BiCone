@@ -723,7 +723,7 @@ class DownloadService extends ChangeNotifier {
     }
 
     try {
-      if (Platform.isAndroid || Platform.isIOS) {
+      if (Platform.isAndroid || Platform.isIOS || Platform.isMacOS) {
         try {
           await _mediaMuxerChannel.invokeMethod('mergeStreams', {
             'videoPath': videoPath,

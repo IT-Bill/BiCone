@@ -11,9 +11,10 @@
 <p align="center">
   <a href="https://github.com/IT-Bill/BiCone/blob/main/LICENSE"><img src="https://img.shields.io/github/license/IT-Bill/BiCone.svg?style=flat&colorA=080f12&colorB=1fa669&label=%E3%83%A9%E3%82%A4%E3%82%BB%E3%83%B3%E3%82%B9" alt="ライセンス"></a>
   <a href="https://github.com/IT-Bill/BiCone/releases/latest"><img src="https://img.shields.io/github/v/release/IT-Bill/BiCone?style=flat&colorA=080f12&colorB=1fa669&label=%E3%83%90%E3%83%BC%E3%82%B8%E3%83%A7%E3%83%B3" alt="バージョン"></a>
-  <img src="https://img.shields.io/badge/%E3%83%97%E3%83%A9%E3%83%83%E3%83%88%E3%83%95%E3%82%A9%E3%83%BC%E3%83%A0-Android%20%7C%20iOS%20%7C%20Windows-blue?style=flat&colorA=080f12&colorB=1fa669" alt="プラットフォーム">
+  <img src="https://img.shields.io/badge/%E3%83%97%E3%83%A9%E3%83%83%E3%83%88%E3%83%95%E3%82%A9%E3%83%BC%E3%83%A0-Android%20%7C%20iOS%20%7C%20macOS%20%7C%20Windows-blue?style=flat&colorA=080f12&colorB=1fa669" alt="プラットフォーム">
   <a href="https://github.com/IT-Bill/BiCone/actions/workflows/release-android.yml"><img src="https://img.shields.io/github/actions/workflow/status/IT-Bill/BiCone/release-android.yml?style=flat&colorA=080f12&label=Android" alt="Android CI"></a>
   <a href="https://github.com/IT-Bill/BiCone/actions/workflows/release-ios.yml"><img src="https://img.shields.io/github/actions/workflow/status/IT-Bill/BiCone/release-ios.yml?style=flat&colorA=080f12&label=iOS" alt="iOS CI"></a>
+  <a href="https://github.com/IT-Bill/BiCone/actions/workflows/release-macos.yml"><img src="https://img.shields.io/github/actions/workflow/status/IT-Bill/BiCone/release-macos.yml?style=flat&colorA=080f12&label=macOS" alt="macOS CI"></a>
   <a href="https://github.com/IT-Bill/BiCone/actions/workflows/release-windows.yml"><img src="https://img.shields.io/github/actions/workflow/status/IT-Bill/BiCone/release-windows.yml?style=flat&colorA=080f12&label=Windows" alt="Windows CI"></a>
   <img src="https://img.shields.io/badge/Flutter-%E2%89%A53.41-02569B?style=flat&logo=flutter&colorA=080f12" alt="Flutter">
   <img src="https://img.shields.io/badge/Dart-%E2%89%A53.11.1-0175C2?style=flat&logo=dart&colorA=080f12" alt="Dart">
@@ -23,7 +24,7 @@
 <!-- ![BiCone スクリーンショット](docs/images/screenshot.png) -->
 
 > [!NOTE]
-> BiCone は **Android**、**iOS**（自己署名 IPA）、および **Windows** をサポートしています。
+> BiCone は **Android**、**iOS**（自己署名 IPA）、**macOS**、**Windows** に対応しています。
 
 > [!WARNING]
 > 本プロジェクトおよびそのコードは、技術研究および学習目的のみを対象としています。本ツール自体は著作権で保護されたコンテンツを提供しません。本ツールの使用において、ユーザーは関連する法令、特に著作権に関する法的規定を遵守する責任を負います。開発者は、本ツールの使用により生じたいかなる著作権紛争または法的責任についても一切の責任を負いません。合法的な範囲内で、適切な権限を得た上でご利用ください。
@@ -36,7 +37,7 @@
 - **画質選択** — 360P から 4K まで対応
 - **ダウンロード管理** — ダウンロードの進行状況の確認、一時停止/レジューム対応、キャッシュ済み動画の管理
 - **更新通知** — 新しい動画が公開されたら即座にプッシュ通知
-- **クロスプラットフォーム** — Android、iOS、Windows の 3 プラットフォームに対応
+- **クロスプラットフォーム** — Android、iOS、macOS、Windows に対応
 
 ## インストール
 
@@ -53,6 +54,12 @@
 ### iOS 15+
 
 - **自己署名 IPA のみ** — iOS のポリシー制限により、現在は TestFlight 版を提供していません。[Releases](https://github.com/IT-Bill/BiCone/releases/latest) から `unsigned.ipa` をダウンロードし、AltStore、Sideloadly、愛思助手（i4Tools）などで署名してインストールしてください。
+
+### macOS 12+
+
+[Releases](https://github.com/IT-Bill/BiCone/releases/latest) から `BiCone-x.x.x-macos-universal.dmg` をダウンロードします。Apple シリコンと Intel Mac の両方に対応しています。DMG を開き、BiCone を「アプリケーション」にドラッグしてください。初回ダウンロード時に書き込み可能なフォルダを選択します。映像と音声は macOS の機能で結合するため、FFmpeg の追加インストールは不要です。
+
+アプリはアドホック署名を使用しており、Apple の公証を受けていません。初回起動時に開発元を確認できないという警告が表示される場合があります。
 
 ### Windows
 

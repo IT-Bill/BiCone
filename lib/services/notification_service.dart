@@ -40,6 +40,7 @@ class NotificationService {
     final initSettings = InitializationSettings(
       android: androidSettings,
       iOS: darwinSettings,
+      macOS: darwinSettings,
       windows: windowsSettings,
     );
 
@@ -100,6 +101,7 @@ class NotificationService {
     const details = NotificationDetails(
       android: androidDetails,
       iOS: darwinDetails,
+      macOS: darwinDetails,
     );
 
     await _plugin.show(
@@ -147,6 +149,7 @@ class NotificationService {
     final details = NotificationDetails(
       android: androidDetails,
       iOS: darwinDetails,
+      macOS: darwinDetails,
     );
 
     await _plugin.show(
@@ -183,6 +186,7 @@ class NotificationService {
     const details = NotificationDetails(
       android: androidDetails,
       iOS: darwinDetails,
+      macOS: darwinDetails,
     );
 
     await _plugin.show(

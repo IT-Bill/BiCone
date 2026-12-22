@@ -44,6 +44,10 @@ jobs:
             GitHub: [BiCone-${VERSION}-unsigned.ipa](${GH_URL}/BiCone-${VERSION}-unsigned.ipa)
             国内推荐: [BiCone-${VERSION}-unsigned.ipa](${GE_URL}/BiCone-${VERSION}-unsigned.ipa)
 
+          - **macOS 12+（Apple Silicon 和 Intel 通用版）**
+            [GitHub 下载 DMG](${GH_URL}/BiCone-${VERSION}-macos-universal.dmg) · [Gitee 下载 DMG](${GE_URL}/BiCone-${VERSION}-macos-universal.dmg)
+            打开 DMG，将 BiCone 拖到「应用程序」。应用使用临时签名，未经 Apple 公证，首次打开时系统可能提示无法验证开发者。
+
           - **Windows x64 安装版**：
             GitHub: [BiCone-${VERSION}-windows-x64-setup.exe](${GH_URL}/BiCone-${VERSION}-windows-x64-setup.exe)
             国内推荐: [BiCone-${VERSION}-windows-x64-setup.exe](${GE_URL}/BiCone-${VERSION}-windows-x64-setup.exe)

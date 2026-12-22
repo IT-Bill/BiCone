@@ -2,9 +2,9 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:open_filex/open_filex.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
+import 'platform_files.dart';
 
 enum UpdateSource { github, gitee }
 
@@ -56,7 +56,7 @@ class UpdateService {
       final body = (data['body'] as String?) ?? '';
 
       // Determine download URL based on platform + architecture
-      final downloadUrl = _resolveDownloadUrl(data, source, remoteVersion);
+      final downloadUrl = resolveDownloadUrl(data, source, remoteVersion);
       if (downloadUrl == null) return null;
 
       return ReleaseInfo(
@@ -123,7 +123,7 @@ class UpdateService {
     }
   }
 
-  /// Install the downloaded APK (Android) or open the installer (Windows).
+  /// Install the downloaded APK (Android) or open the installer (Windows/macOS).
   static Future<void> installUpdate(String filePath) async {
     if (Platform.isAndroid) {
       final canInstall = await canInstallPackages();
@@ -131,10 +131,11 @@ class UpdateService {
         throw Exception('安装权限未授予，请在设置中允许安装未知应用');
       }
     }
-    await OpenFilex.open(filePath);
+    await PlatformFiles.open(filePath);
   }
 
-  static String? _resolveDownloadUrl(
+  @visibleForTesting
+  static String? resolveDownloadUrl(
     Map<String, dynamic> data,
     UpdateSource source,
     String version,
@@ -142,6 +143,16 @@ class UpdateService {
     if (Platform.isAndroid) {
       final arch = _getAndroidArch();
       final expectedName = 'BiCone-$version-$arch.apk';
+      return _findAssetUrl(data, expectedName, source, version);
+    } else if (Platform.isMacOS) {
+      final expectedName = 'BiCone-$version-macos-universal.dmg';
+      // A GitHub release is visible before the Mac build finishes uploading.
+      final assets = data['assets'];
+      if (source == UpdateSource.github &&
+          assets is List &&
+          !assets.any((asset) => asset['name'] == expectedName)) {
+        return null;
+      }
       return _findAssetUrl(data, expectedName, source, version);
     } else if (Platform.isWindows) {
       final expectedName = 'BiCone-$version-windows-x64-setup.exe';
@@ -161,7 +172,9 @@ class UpdateService {
       for (final asset in assets) {
         final name = asset['name'] as String? ?? '';
         if (name == expectedName) {
-          return (asset['browser_download_url'] as String?) ?? '';
+          final url = asset['browser_download_url'] as String?;
+          if (url != null && url.isNotEmpty) return url;
+          break;
         }
       }
     }

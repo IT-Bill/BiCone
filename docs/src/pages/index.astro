@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 
 const pubspecContent = readFileSync(new URL('../../../pubspec.yaml', import.meta.url), 'utf-8');
 const versionMatch = pubspecContent.match(/^version:\s*([^\s]+)/m);
-const fallbackVersion = versionMatch?.[1] ?? '0.0.0';
+const fallbackVersion = versionMatch?.[1].split('+')[0] ?? '0.0.0';
 ---
 
 <Layout title="BiCone — Bilibili 防失效追更工具">
@@ -56,7 +56,7 @@ const fallbackVersion = versionMatch?.[1] ?? '0.0.0';
       <div class="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm text-text-tertiary font-medium">
         <span>开源免费</span>
         <span class="hidden sm:inline text-black/15">·</span>
-        <span>Android / Windows / iOS（需自签）</span>
+        <span>Android / Windows / macOS / iOS（需自签）</span>
         <span class="hidden sm:inline text-black/15">·</span>
         <span>高速下载</span>
         <span class="hidden sm:inline text-black/15">·</span>
@@ -158,7 +158,7 @@ const fallbackVersion = versionMatch?.[1] ?? '0.0.0';
           <!-- Card 5: Cross-platform -->
             <div class="md:col-span-1 rounded-4xl bg-[#F5F5F7] p-8 sm:p-10 flex flex-col reveal-up transition-colors hover:bg-[#EAEAEA]" style="transition-delay: 200ms;">
               <h3 class="text-2xl font-bold text-text-primary tracking-tight">跨平台支持</h3>
-              <p class="text-text-secondary mt-2 sm:mt-3 text-base sm:text-lg font-medium">无缝适配 Android、iOS（需自签）与 Windows，体验一致，随处可用。</p>
+              <p class="text-text-secondary mt-2 sm:mt-3 text-base sm:text-lg font-medium">支持 Android、iOS（需自签）、Windows 和 macOS。</p>
               <div class="grow flex items-end justify-between px-2">
                 <svg class="w-16 h-16 text-text-tertiary/40" viewBox="93.5 36.5 280 280" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
                   <path d="M293.91 212.775c-6.025 0-10.926-4.905-10.926-10.93 0-6.025 4.901-10.926 10.926-10.926 6.026 0 10.927 4.9 10.927 10.926 0 6.025-4.901 10.93-10.927 10.93m-120.774 0c-6.025 0-10.926-4.905-10.926-10.93 0-6.025 4.9-10.926 10.926-10.926 6.025 0 10.926 4.9 10.926 10.926 0 6.025-4.9 10.93-10.926 10.93m124.693-65.82l21.838-37.822a4.548 4.548 0 00-1.663-6.206 4.549 4.549 0 00-6.206 1.663l-22.111 38.3c-16.91-7.716-35.9-12.015-56.164-12.015-20.264 0-39.254 4.299-56.163 12.015l-22.112-38.3a4.549 4.549 0 00-6.206-1.663 4.545 4.545 0 00-1.663 6.206l21.838 37.822c-37.499 20.395-63.146 58.358-66.898 103.209h262.408c-3.755-44.85-29.402-82.814-66.898-103.21" />
@@ -285,9 +285,9 @@ const fallbackVersion = versionMatch?.[1] ?? '0.0.0';
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 mx-auto reveal-up" style="transition-delay: 200ms;">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 xl:gap-6 mx-auto reveal-up" style="transition-delay: 200ms;">
         <!-- Android -->
-        <div class="flex flex-col items-center gap-6 p-10 rounded-4xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">
+        <div class="flex flex-col items-center gap-6 px-5 py-9 rounded-4xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">
           <svg class="w-14 h-14 text-[#3DDC84]" viewBox="93.5 36.5 280 280" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
             <path d="M293.91 212.775c-6.025 0-10.926-4.905-10.926-10.93 0-6.025 4.901-10.926 10.926-10.926 6.026 0 10.927 4.9 10.927 10.926 0 6.025-4.901 10.93-10.927 10.93m-120.774 0c-6.025 0-10.926-4.905-10.926-10.93 0-6.025 4.9-10.926 10.926-10.926 6.025 0 10.926 4.9 10.926 10.926 0 6.025-4.9 10.93-10.926 10.93m124.693-65.82l21.838-37.822a4.548 4.548 0 00-1.663-6.206 4.549 4.549 0 00-6.206 1.663l-22.111 38.3c-16.91-7.716-35.9-12.015-56.164-12.015-20.264 0-39.254 4.299-56.163 12.015l-22.112-38.3a4.549 4.549 0 00-6.206-1.663 4.545 4.545 0 00-1.663 6.206l21.838 37.822c-37.499 20.395-63.146 58.358-66.898 103.209h262.408c-3.755-44.85-29.402-82.814-66.898-103.21" />
           </svg>
@@ -309,7 +309,7 @@ const fallbackVersion = versionMatch?.[1] ?? '0.0.0';
         </div>
 
         <!-- Windows -->
-        <div class="flex flex-col items-center gap-6 p-10 rounded-4xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">
+        <div class="flex flex-col items-center gap-6 px-5 py-9 rounded-4xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">
           <svg class="w-14 h-14 text-[#0078D4]" viewBox="0 0 24 24" fill="currentColor">
             <path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-12.9-1.801" />
           </svg>
@@ -330,8 +330,30 @@ const fallbackVersion = versionMatch?.[1] ?? '0.0.0';
           </div>
         </div>
 
+        <!-- macOS -->
+        <div class="flex flex-col items-center gap-6 px-5 py-9 rounded-4xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">
+          <svg class="w-14 h-14 text-white/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <rect x="2" y="3" width="20" height="15" rx="2" />
+            <path d="M2 14h20M12 18v3M8 21h8" />
+          </svg>
+          <div class="text-center">
+            <div class="font-bold text-xl text-white">macOS 12+</div>
+          </div>
+          <div class="flex flex-col gap-3 w-full mt-2">
+            <a data-file="macos-universal.dmg"
+               class="download-link flex items-center justify-center gap-2 px-4 py-3 bg-white text-black rounded-xl text-sm font-semibold hover:bg-white/90 transition-colors shadow-lg"
+               href="https://github.com/IT-Bill/BiCone/releases/latest" target="_blank" rel="noopener noreferrer">
+              下载通用版 DMG
+            </a>
+            <div class="text-center text-xs text-white/65 leading-5">
+              Apple Silicon 和 Intel 通用<br />
+              临时签名，未经 Apple 公证
+            </div>
+          </div>
+        </div>
+
         <!-- iOS -->
-        <div class="flex flex-col items-center gap-6 p-10 rounded-4xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">
+        <div class="flex flex-col items-center gap-6 px-5 py-9 rounded-4xl bg-white/5 border border-white/10 hover:bg-white/10 transition-colors">
           <svg class="w-14 h-14 text-white/80" viewBox="0 0 24 24" fill="currentColor">
             <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z" />
           </svg>
@@ -587,6 +609,7 @@ const fallbackVersion = versionMatch?.[1] ?? '0.0.0';
           let platform = 'other';
           if (a.name.includes('.apk')) platform = 'android';
           else if (a.name.includes('.ipa')) platform = 'ios';
+          else if (a.name.endsWith('macos-universal.dmg')) platform = 'macos';
           else if (a.name.includes('windows')) platform = 'windows';
           byPlatform[platform] = (byPlatform[platform] || 0) + a.count;
         }
