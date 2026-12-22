@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import '../models/download_task.dart';
 import '../models/video_item.dart';
 import 'api_service.dart';
+import 'download_files.dart';
 import 'notification_service.dart';
 import 'storage_service.dart';
 
@@ -189,14 +190,11 @@ class DownloadService extends ChangeNotifier {
       if (streams == null) throw Exception('获取下载地址失败');
 
       // 3. Prepare paths
-      final dir = await _downloadDir(authorMid: task.video.authorMid);
-      final tmpDir = await _tempDownloadDir(authorMid: task.video.authorMid);
-      debugPrint('Download: saving to $dir (temp: $tmpDir)');
-      final sanitized =
-          task.video.title.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_');
-      final videoPath = '$tmpDir/$sanitized.video.m4s';
-      final audioPath = '$tmpDir/$sanitized.audio.m4s';
-      final outputPath = '$dir/$sanitized.mp4';
+      final files = await _filesFor(task.video);
+      await files.prepare();
+      final videoPath = files.videoPath;
+      final audioPath = files.audioPath;
+      final outputPath = files.outputPath;
 
       // 4. Download video stream (skip if already completed)
       final videoFile = File(videoPath);
@@ -261,7 +259,7 @@ class DownloadService extends ChangeNotifier {
         try {
           final coverUrl = task.video.thumbnail;
           final coverExt = coverUrl.contains('.png') ? '.png' : '.jpg';
-          final coverPath = '$dir/$sanitized$coverExt';
+          final coverPath = files.coverPath(coverExt);
           await _dio.download(
             coverUrl,
             coverPath,
@@ -409,49 +407,25 @@ class DownloadService extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Delete any partial download file for [bvid].
+  Future<DownloadFiles> _filesFor(VideoItem video) async => DownloadFiles(
+        downloadRoot: await _downloadDir(authorMid: video.authorMid),
+        tempRoot: await _tempDownloadDir(authorMid: video.authorMid),
+        bvid: video.bvid,
+      );
+
+  /// Only delete artifacts in the BVID-owned layout, not legacy title paths.
   Future<void> _cleanPartialFile(String bvid) async {
+    final video = _storage.videos.cast<VideoItem?>().firstWhere(
+          (v) => v!.bvid == bvid,
+          orElse: () => null,
+        );
+    if (video != null) await _cleanVideoArtifacts(video);
+  }
+
+  Future<void> _cleanVideoArtifacts(VideoItem video) async {
     try {
-      // Find the video to get its title for filename
-      final video = _storage.videos.cast<VideoItem?>().firstWhere(
-            (v) => v!.bvid == bvid,
-            orElse: () => null,
-          );
-      if (video == null) return;
-
-      final dir = await _downloadDir(authorMid: video.authorMid);
-      final tmpDir = await _tempDownloadDir(authorMid: video.authorMid);
-      final sanitized =
-          video.title.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_');
-
-      // Clean .m4s intermediates from both temp and download dirs
-      for (final searchDir in {dir, tmpDir}) {
-        for (final ext in ['.video.m4s', '.audio.m4s']) {
-          final file = File('$searchDir/$sanitized$ext');
-          if (await file.exists()) {
-            await file.delete();
-            debugPrint('Cleaned partial file: ${file.path}');
-          }
-          for (int i = 0; i < 100; i++) {
-            final segFile = File('$searchDir/$sanitized$ext.seg$i');
-            if (await segFile.exists()) {
-              await segFile.delete();
-              debugPrint('Cleaned segment file: ${segFile.path}');
-            } else {
-              break;
-            }
-          }
-        }
-      }
-
-      // Clean final output and cover from download dir
-      for (final ext in ['.mp4', '.flv', '.jpg', '.png']) {
-        final file = File('$dir/$sanitized$ext');
-        if (await file.exists()) {
-          await file.delete();
-          debugPrint('Cleaned partial file: ${file.path}');
-        }
-      }
+      final files = await _filesFor(video);
+      await files.clean();
     } catch (e) {
       debugPrint('Error cleaning partial file: $e');
     }
@@ -820,42 +794,22 @@ class DownloadService extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Delete video file, cover images, and clean up empty UID folder.
+  /// Delete the recorded file unless another legacy record shares its path.
   Future<void> deleteVideoFiles(VideoItem video) async {
-    // Delete local video file
-    if (video.localPath != null && video.localPath!.isNotEmpty) {
-      try {
-        final file = File(video.localPath!);
-        if (await file.exists()) {
-          await file.delete();
-          debugPrint('Deleted file: ${file.path}');
-        }
-      } catch (e) {
-        debugPrint('Error deleting file for ${video.bvid}: $e');
-      }
-    }
-
-    // Delete cover images
     try {
-      final dir = await _downloadDir(authorMid: video.authorMid);
-      final sanitized =
-          video.title.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_');
-      for (final ext in ['.jpg', '.png']) {
-        final coverFile = File('$dir/$sanitized$ext');
-        if (await coverFile.exists()) {
-          await coverFile.delete();
-          debugPrint('Deleted cover: ${coverFile.path}');
-        }
-      }
-
-      // Clean up empty UID folder
-      await _cleanEmptyUidFolder(dir);
+      await DownloadFiles.deleteSavedVideo(video, _storage.videos);
     } catch (e) {
-      debugPrint('Error deleting cover for ${video.bvid}: $e');
+      debugPrint('Error deleting file for ${video.bvid}: $e');
     }
 
-    // Also clean partial files
-    await _cleanPartialFile(video.bvid);
+    // Also clean the BVID-owned artifacts, even if the storage row was removed
+    // before an unsubscribe operation.
+    await _cleanVideoArtifacts(video);
+    try {
+      await _cleanEmptyUidFolder(await _downloadDir(authorMid: video.authorMid));
+    } catch (e) {
+      debugPrint('Error cleaning UID folder: $e');
+    }
   }
 
   /// Remove the UID directory if empty.
