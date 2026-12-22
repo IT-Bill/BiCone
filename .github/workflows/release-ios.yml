@@ -1,0 +1,47 @@
+name: iOS Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.50.4'
+          cache: true
+
+      - run: flutter pub get
+      - run: flutter build ios --release --no-codesign
+
+      - name: Package and check the unsigned app
+        working-directory: build/ios/iphoneos
+        run: |
+          set -euo pipefail
+          VERSION="${GITHUB_REF_NAME#v}"
+          test -s Runner.app/Runner
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Runner.app/Info.plist)" = "$VERSION"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' Runner.app/Info.plist)" = cn.itbill.bicone
+          mkdir -p Payload
+          mv Runner.app Payload/
+          zip -qry "BiCone-$VERSION-unsigned.ipa" Payload
+          unzip -tq "BiCone-$VERSION-unsigned.ipa"
+
+      - name: Upload to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "$GITHUB_REF_NAME" \
+            "build/ios/iphoneos/BiCone-${GITHUB_REF_NAME#v}-unsigned.ipa" \
+            --repo "$GITHUB_REPOSITORY" --clobber

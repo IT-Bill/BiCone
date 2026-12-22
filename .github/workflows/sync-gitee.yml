@@ -2,12 +2,13 @@ name: Sync Release to Gitee
 
 on:
   workflow_run:
-    workflows: ["Android Release", "Windows Release"]
+    workflows: ["Prepare Release", "Android Release", "iOS Release", "Windows Release"]
     types: [completed]
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: sync-gitee-${{ github.event.workflow_run.head_branch }}
@@ -27,14 +28,22 @@ jobs:
     steps:
       - name: Wait for all release workflows
         id: check
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           script: |
             const owner = context.repo.owner;
             const repo = context.repo.repo;
-            const headSha = context.payload.workflow_run.head_sha;
+            const { head_sha: headSha, head_branch: tag } = context.payload.workflow_run;
+            const { data: ref } = await github.rest.git.getRef({ owner, repo, ref: `tags/${tag}` });
+            const target = ref.object.type === 'tag'
+              ? (await github.rest.git.getTag({ owner, repo, tag_sha: ref.object.sha })).data.object.sha
+              : ref.object.sha;
+            if (target !== headSha) {
+              core.info('Tag has moved. Skipping the superseded build.');
+              return;
+            }
 
-            const workflowFiles = ['prepare-release.yml', 'release-android.yml', 'release-windows.yml'];
+            const workflowFiles = ['prepare-release.yml', 'release-android.yml', 'release-ios.yml', 'release-windows.yml'];
 
             for (const file of workflowFiles) {
               const { data: { workflow_runs: runs } } =
@@ -43,14 +52,28 @@ jobs:
                   repo,
                   workflow_id: file,
                   head_sha: headSha,
-                  status: 'completed',
-                  per_page: 1,
+                  event: 'push',
+                  per_page: 50,
                 });
 
-              if (!runs.length || runs[0].conclusion !== 'success') {
+              const latest = runs.find(run => run.head_branch === tag);
+              if (!latest || latest.conclusion !== 'success') {
                 core.info(`${file} not yet successful, skipping sync`);
                 return;
               }
+            }
+
+            const { data: release } = await github.rest.repos.getReleaseByTag({ owner, repo, tag });
+            const names = new Set(release.assets
+              .filter(asset => asset.state === 'uploaded' && asset.size > 0)
+              .map(asset => asset.name));
+            const required = ['arm64-v8a.apk', 'armeabi-v7a.apk', 'unsigned.ipa',
+              'windows-x64-setup.exe', 'windows-x64.zip'];
+            const missing = required.map(suffix => `BiCone-${tag.slice(1)}-${suffix}`)
+              .filter(name => !names.has(name));
+            if (missing.length) {
+              core.setFailed(`Missing release files: ${missing.join(', ')}`);
+              return;
             }
 
             core.exportVariable('ALL_DONE', 'true');
@@ -65,34 +88,10 @@ jobs:
           source-repo: git@github.com:${{ github.repository }}.git
           destination-repo: git@gitee.com:it-bill/BiCone.git
 
-      - name: Wait for IPA on GitHub Release
-        if: env.ALL_DONE == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          TAG="${RELEASE_TAG}"
-          VERSION="${TAG#v}"
-          IPA_NAME="BiCone-${VERSION}-unsigned.ipa"
-
-          echo "Waiting for ${IPA_NAME} on release ${TAG}..."
-          for i in $(seq 1 10); do
-            if gh api "repos/${GH_REPO}/releases/tags/${TAG}" --jq '.assets[].name' | grep -Fxq "$IPA_NAME"; then
-              echo "IPA found on release!"
-              exit 0
-            fi
-            echo "IPA not found yet, retrying in 30s... ($i/10)"
-            sleep 30
-          done
-
-          echo "Warning: IPA not found after 5 minutes, syncing without it"
-
       - name: Force sync current tag release to Gitee
         if: env.ALL_DONE == 'true'
         env:
+          RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
@@ -118,7 +117,6 @@ jobs:
 
           (wd / "name.txt").write_text((data.get("name") or data["tag_name"]) + "\n", encoding="utf-8")
           (wd / "body.txt").write_text((data.get("body") or "-"), encoding="utf-8")
-          (wd / "target_commitish.txt").write_text((data.get("target_commitish") or "master") + "\n", encoding="utf-8")
 
           with open(wd / "assets.txt", "w", encoding="utf-8") as f:
               for asset in data.get("assets", []):
@@ -126,7 +124,7 @@ jobs:
           PY
 
           NAME="$(tr -d '\n' < "${WORKDIR}/name.txt")"
-          TARGET_COMMITISH="$(tr -d '\n' < "${WORKDIR}/target_commitish.txt")"
+          TARGET_COMMITISH="$RELEASE_SHA"
 
           echo "GitHub release name: ${NAME}"
           echo "GitHub target_commitish: ${TARGET_COMMITISH}"

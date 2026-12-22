@@ -14,9 +14,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Set version vars
         run: |
@@ -39,7 +40,7 @@ jobs:
             GitHub: [BiCone-${VERSION}-armeabi-v7a.apk](${GH_URL}/BiCone-${VERSION}-armeabi-v7a.apk)
             国内推荐: [BiCone-${VERSION}-armeabi-v7a.apk](${GE_URL}/BiCone-${VERSION}-armeabi-v7a.apk)
 
-          - **iOS（未签名 IPA，需自签）**：
+          - **iOS 15+（未签名 IPA，需自签）**：
             GitHub: [BiCone-${VERSION}-unsigned.ipa](${GH_URL}/BiCone-${VERSION}-unsigned.ipa)
             国内推荐: [BiCone-${VERSION}-unsigned.ipa](${GE_URL}/BiCone-${VERSION}-unsigned.ipa)
 
@@ -64,6 +65,7 @@ jobs:
           fi
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
+          target_commitish: ${{ github.sha }}
           body_path: release_notes.md

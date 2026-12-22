@@ -13,6 +13,7 @@
   <a href="https://github.com/IT-Bill/BiCone/releases/latest"><img src="https://img.shields.io/github/v/release/IT-Bill/BiCone?style=flat&colorA=080f12&colorB=1fa669&label=%E3%83%90%E3%83%BC%E3%82%B8%E3%83%A7%E3%83%B3" alt="バージョン"></a>
   <img src="https://img.shields.io/badge/%E3%83%97%E3%83%A9%E3%83%83%E3%83%88%E3%83%95%E3%82%A9%E3%83%BC%E3%83%A0-Android%20%7C%20iOS%20%7C%20Windows-blue?style=flat&colorA=080f12&colorB=1fa669" alt="プラットフォーム">
   <a href="https://github.com/IT-Bill/BiCone/actions/workflows/release-android.yml"><img src="https://img.shields.io/github/actions/workflow/status/IT-Bill/BiCone/release-android.yml?style=flat&colorA=080f12&label=Android" alt="Android CI"></a>
+  <a href="https://github.com/IT-Bill/BiCone/actions/workflows/release-ios.yml"><img src="https://img.shields.io/github/actions/workflow/status/IT-Bill/BiCone/release-ios.yml?style=flat&colorA=080f12&label=iOS" alt="iOS CI"></a>
   <a href="https://github.com/IT-Bill/BiCone/actions/workflows/release-windows.yml"><img src="https://img.shields.io/github/actions/workflow/status/IT-Bill/BiCone/release-windows.yml?style=flat&colorA=080f12&label=Windows" alt="Windows CI"></a>
   <img src="https://img.shields.io/badge/Flutter-%E2%89%A53.41-02569B?style=flat&logo=flutter&colorA=080f12" alt="Flutter">
   <img src="https://img.shields.io/badge/Dart-%E2%89%A53.11.1-0175C2?style=flat&logo=dart&colorA=080f12" alt="Dart">
@@ -49,7 +50,7 @@
 > [!TIP]
 > 中国のユーザーは [Gitee Releases](https://gitee.com/IT-Bill/BiCone/releases/latest) からより高速にダウンロードできます。
 
-### iOS
+### iOS 15+
 
 - **自己署名 IPA のみ** — iOS のポリシー制限により、現在は TestFlight 版を提供していません。[Releases](https://github.com/IT-Bill/BiCone/releases/latest) から `unsigned.ipa` をダウンロードし、AltStore、Sideloadly、愛思助手（i4Tools）などで署名してインストールしてください。
 
